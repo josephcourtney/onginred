@@ -4,7 +4,8 @@ from onginred.builder import LaunchdBuilder
 def test_builder_chain() -> None:
     builder = LaunchdBuilder()
     sched = (
-        builder.cron("0 12 * * *")
+        builder
+        .cron("0 12 * * *")
         .at(8, 30)
         .watch("/tmp/foo")  # noqa: S108
         .queue("/tmp/bar")  # noqa: S108

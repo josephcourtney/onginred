@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
-    from subprocess import CompletedProcess  # noqa: S404
+    from subprocess import CompletedProcess
 
 
 class CommandRunner(Protocol):

@@ -1,11 +1,11 @@
 # =================================== project ====================================
 [project]
   name = "onginred"
-version = "0.1.1"
+  version = "0.1.1"
   description = "manager for macos launchd services"
   readme = "README.md"
   authors = [
-    { name = "Joseph M Courtney", email = "Joseph.M.Courtney@gmail.com" },
+    { name = "Joseph M Courtney", email = "5942706+josephcourtney@users.noreply.github.com" },
   ]
   urls = { "Homepage" = "https://github.com/josephcourtney/onginred", "Bug Tracker" = "https://github.com/josephcourtney/onginred/issues" }
   license = { text = "GPL-3.0-only" }
@@ -18,7 +18,7 @@ version = "0.1.1"
   requires-python = ">=3.12"
   dependencies = [
     "croniter>=6.0.0",
-    "pydantic>=2.11.7",
+    "pydantic>=2.12.5",
   ]
 
   [project.scripts]
@@ -26,26 +26,52 @@ version = "0.1.1"
 
 [dependency-groups]
   dev = [
-    "ruff>=0.11.0",
-    "ty>=0.0.1a16",
-    "pytest>=8.3.5",
-    "coverage>=7.7.0",
-    "pytest-cov>=6.0.0",
-    "pytest-randomly>=3.16.0",
-    "freezegun>=1.5.1",
-    "pyfakefs>=5.9.2",
-    "hypothesis>=6.137.1",
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.6.16",
-    "pytest-phmdoctest>=1.0.0",
+    # --- Testing ---
+    "pytest>=9.0.2",                 # Core Python testing framework
+    "pytest-asyncio>=1.3.0",         # Asyncio support for pytest
+    "pytest-timeout>=2.4.0",         # Fail tests that exceed execution time limits, individual and aggregate
+    "pytest-randomly>=4.0.1",        # Randomize test order to expose hidden state coupling
+    "pytest-test-categories>=1.2.0", # Enforce timing constraints and test size distribution
+    # --- Testing: mocking, isolation, determinism ---
+    "freezegun>=1.5.5",        # Freeze/mock system time for deterministic tests
+    "pytest-freezegun>=0.4.2", # Pytest fixtures for freezegun time mocking
+    "pyfakefs>=6.1.2",         # Fake in-memory filesystem for file I/O tests
+    "pytest-socket>=0.7.0",    # Block/control network access during tests
+    # --- Testing: strategies ---
+    "hypothesis>=6.151.9", # Property-based testing
+    "syrupy>=5.1.0",       # Snapshot testing
+    "mutmut>=3.5.0",       # Mutation testing
+    # --- Coverage & reporting ---
+    "coverage>=7.13.4",   # Measure line/branch test coverage
+    "pytest-cov>=7.0.0",  # Integrate coverage with pytest
+    "diff-cover>=10.2.0", # Enforce coverage requirements on changed lines
+    "showcov>=0.3.5",     # Human-friendly display of coverage results
+    # --- Static analysis, linting & code quality ---
+    "ruff>=0.15.3",        # Linter and formatter
+    "ty>=0.0.19",          # Type-checker
+    "radon>=6.0.1",        # Code complexity and maintainability metrics
+    "vulture>=2.14",       # Dead code detector
+    "wily>=1.12.2",        # Code metric tracker (across Git revisions)
+    "import-linter>=2.10", # Architectural import rule enforcemer
+    # --- Security & dependency auditing ---
+    "pip-audit>=2.10.0", # Dependencies security vulnerability scanner
+    # --- Documentation tooling ---
+    "mkdocs>=1.6.1,<2.0.0",   # Static documentation site builder
+    "mkdocs-material>=9.7.3", # Material Design theme for MkDocs
+    # --- Dev tooling / task automation ---
+    "rust-just>=1.46.0",  # Task runner for developer automation
+    "setuptools>=82.0.0",
   ]
 
 # =================================== build ====================================
 [build-system]
-  requires      = ["uv_build>=0.6,<0.7"]
+  requires      = ["uv_build>=0.10.0,<0.11.0"]
   build-backend = "uv_build"
 
-[tool.uv.sources]
+[tool.uv]
+  default-groups = ["dev"]
+  [tool.uv.sources]
+    showcov = { git = "https://github.com/josephcourtney/showcov.git", rev = "main" }
 
 # ==================================== lint ====================================
 [tool.ruff]
@@ -53,77 +79,135 @@ version = "0.1.1"
 
   [tool.ruff.lint]
     ignore = [
-      # "TD002",  # Missing author in TODO; try: `# TODO(<author_name>): ...` or `# TODO @<author_name>: ...`
-      # "TD003",  # Missing issue link for this TODO
-      # "FIX002", # Line contains TODO, consider resolving the issue
+      "TD002",   # Missing author in TODO; try: `# TODO(<author_name>): ...` or `# TODO @<author_name>: ...`
+      "TD003",   # Missing issue link for this TODO
+      "FIX002",  # Line contains TODO, consider resolving the issue
+      "PLC1901", # `{expression} != ""` can be simplified to `{expression}` as an empty string is falsey
     ]
+    [tool.ruff.lint.per-file-ignores]
+      "tests/**/*" = [
+        "ANN",     # Type annotations
+        "S101",    # Use of `assert` detected
+        "SLF001",  # Private member accessed
+        "PLR2004", # Magic value used in comparison, consider replacing with a constant variable
+        "ARG001",  # Unused function argument
+        "ARG002",  # Unused method argument
+        "ARG005",  # Unused lambda argument
+        "PLC0415", # `import` should be at the top-level of a file
+        "INP001",  # File is part of an implicit namespace package
+        "PLC1901", # `r.stderr.strip() != ""` can be simplified to `r.stderr.strip()` as an empty string is falsey
+        "S404",    # `subprocess` module is possibly insecure
+        "S603",    # `subprocess` call: check for execution of untrusted input
+        "PLC2701", # Private name import from external module
+      ]
 
 # =================================== test ===================================
 [tool.pytest.ini_options]
+  minversion = "9.0"
+  testpaths = ["tests"]
+  python_files = ["test_*.py"]
   addopts = [
-    "--cov=onginred",
-    "--cov-report=xml",
-    "--cov-report=term-missing",
-    "--phmdoctest",              # test fenced Python code blocks in Markdown and `>>> ` doctest sessions
+    "--strict-markers",
+    "--strict-config",
+    "-ra",
+    "--import-mode=importlib",
+    "--cov=wonky",
+    "--cov-branch",
+    "--cov-report=",
+    "--cov-context=test",
+    "--timeout=300",
+    "--timeout-method=thread",
   ]
-  testpaths = ["tests", "docs"]
+  timeout = 600
+  timeout_method = "thread"
+  xfail_strict = true
+
+  log_cli             = true
+  log_cli_level       = "INFO"
+  log_cli_format      = "%(asctime)s [%(levelname)s] %(name)s - %(message)s"
+  log_cli_date_format = "%Y-%m-%d %H:%M:%S"
+
+  norecursedirs = [
+    ".hypothesis",
+    ".git",
+    ".tox",
+    ".venv",
+    "dist",
+    "build",
+    ".pytest_cache",
+    ".eggs",
+    ".uv",
+    ".cache",
+  ]
+  test_categories_enforcement = "fail"
+  test_categories_distribution_enforcement = "fail"
+  asyncio_mode = "auto"
+
+  filterwarnings = [
+    "error::DeprecationWarning:showcov\\.",
+    "ignore::DeprecationWarning:pkg_resources",
+    "ignore::DeprecationWarning:distutils",
+    "ignore::UserWarning:hypothesis",
+    "ignore:`use_rich_markup=` will be deprecated.*:PendingDeprecationWarning:rich_click.*",
+  ]
+
+  markers = [
+    # Structural levels
+    "unit: Fast, isolated tests of individual functions/classes. No real I/O or global state.",
+    "component: Tests of a bounded context via public APIs with in-process fakes.",
+    "integration: Tests involving real external dependencies (DB, queues, containers, external services).",
+    "system: Full system / end-to-end tests treating the app as a black box.",
+    "contract: Service/API or data/schema contract tests.",
+
+    # Purpose markers
+    "acceptance: Requirement-driven system tests tied to user stories or acceptance criteria.",
+    "regression: Prevent re-introduction of known bugs or failures.",
+    "sanity: Narrow checks verifying specific bugfixes or features.",
+    "smoke: Fast, critical-path tests run before larger suites.",
+    "performance: Performance tests (latency, throughput, resource usage).",
+    "performance_regression: Tests comparing runtime metrics to stored baselines.",
+    "security: Security-focused tests.",
+    "fuzz: Fuzzing-style tests feeding malformed/randomized inputs.",
+    "chaos: Chaos/resilience tests injecting faults or disruptions.",
+    "privacy: Privacy-impact tests ensuring correct PII/data handling.",
+    "data_quality: Tests of data integrity, freshness, referential integrity, etc.",
+    "drift: Model/data drift detection tests (PSI, KS, etc.).",
+    "usability: Automated usability tests (accessibility, i18n).",
+    "synthetic_monitoring: Synthetic production probes.",
+
+    # Technique / infra markers
+    "snapshot: Snapshot-based tests.",
+    "property_based: Property-based tests (Hypothesis).",
+    "mutation: Mutation-testing related.",
+    "observability: Tests asserting presence/shape of logs/metrics/traces.",
+
+    # Operational/meta
+    "slow: Known slow tests.",
+    "flaky: Known flaky tests under triage.",
+    "legacy: Legacy tests awaiting refactor/removal.",
+    "experimental: Experimental tests or tooling not yet mandatory.",
+    "external_data: Tests requiring external vendor data (skip if vendor fixtures are absent).",
+
+    # Domain-specific
+    "db: Database behavior tests.",
+    "api: API-centric tests (HTTP/RPC).",
+    "ml: ML-related tests.",
+    "ui: UI-layer tests (web, CLI).",
+  ]
+
 
 # =================================== test:coverage ===================================
 [tool.coverage.run]
-  source   = ["src/onginred"]
+  source   = ["onginred"]
   branch   = true
   parallel = true
 
-[tool.coverage.report]
-  show_missing = true
-  skip_covered = true
-  # Regexes for lines to exclude from consideration
-  exclude_also = [
-    # Don't complain about missing debug-only code:
-    "def __repr__",
-    "if self\\.debug",
-
-    # Don't complain if tests don't hit defensive assertion code:
-    "raise AssertionError",
-    "raise NotImplementedError",
-
-    # Don't complain if non-runnable code isn't run:
-    "if 0:",
-    "if __name__ == .__main__.:",
-
-    # Don't complain about abstract methods, they aren't run:
-    "@(abc\\.)?abstractmethod",
+[tool.mutmut]
+  paths_to_mutate = ["src/onginred"]
+  tests_dir = ["tests/unit"]
+  also_copy = ["src", ".coverage.xml", ".coverage"]
+  mutate_only_covered_lines = true
+  pytest_add_cli_args = [
+    "-m unit",
+    "--no-cov",
   ]
-  ignore_errors = true
-
-[tool.coverage.xml]
-  output = ".coverage.xml"
-
-[tool.commitizen]
-  name                     = "cz_conventional_commits"
-  tag_format               = "v{version}"
-  update_changelog_on_bump = true
-  bump_message             = "chore: bump version to {new_version}"
-  major_version_zero       = true
-  version_provider         = "uv"
-
-  # Define the allowed commit types and their descriptions:
-  [tool.commitizen.types]
-    feat     = "A new feature"
-    fix      = "A bug fix"
-    docs     = "Documentation only changes"
-    style    = "Code style (formatting, missing semi-colons, etc.)"
-    refactor = "Refactoring code without feature changes"
-    perf     = "Performance improvements"
-    test     = "Adding missing tests or correcting existing ones"
-    ci       = "CI configuration changes"
-    chore    = "Other changes that don't modify src or tests"
-
-  # Define your scopes so people choose from a fixed list:
-  [tool.commitizen.scopes]
-    router     = "Changes to routing logic"
-    dispatcher = "Changes to dispatcher/handler plumbing"
-    cache      = "Caching layer updates"
-    api        = "API‐layer changes"
-    docs       = "Documentation"
-    tests      = "Test suite changes"
