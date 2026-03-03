@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TypedDict
+from typing import TypedDict, cast
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -82,25 +82,28 @@ class LaunchBehavior(BaseModel):
         KeepAlive: bool | dict
 
     def to_plist_dict(self) -> BehaviorPlist:
-        plist = self.model_dump(
-            by_alias=True,
-            exclude_none=True,
-            exclude={
-                "keep_alive",
-                "path_state",
-                "other_jobs",
-                "crashed",
-                "successful_exit",
-            },
+        plist = cast(
+            "LaunchBehavior.BehaviorPlist",
+            self.model_dump(
+                by_alias=True,
+                exclude_none=True,
+                exclude={
+                    "keep_alive",
+                    "path_state",
+                    "other_jobs",
+                    "crashed",
+                    "successful_exit",
+                },
+            ),
         )
         kab = KeepAliveConfig(
             keep_alive=self.keep_alive,
             path_state=self.path_state,
-            other_jobs=self.other_jobs,
+            OtherJobEnabled=self.other_jobs,
             crashed=self.crashed,
             successful_exit=self.successful_exit,
         )
         ka = kab.as_plist()
         if ka is not None:
             plist["KeepAlive"] = ka
-        return plist  # type: ignore[return-value]
+        return plist

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import time
-from typing import Any, Final, TypedDict
+from typing import Any, Final, TypedDict, cast
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -86,10 +86,10 @@ class TimeTriggers(BaseModel):
         self.start_interval = seconds
 
     def to_plist_dict(self) -> TimePlist:
-        data = self.model_dump(by_alias=True, exclude_none=True)
+        data = cast("TimeTriggers.TimePlist", self.model_dump(by_alias=True, exclude_none=True))
         if not data.get("StartCalendarInterval"):
             data.pop("StartCalendarInterval", None)
-        return data  # type: ignore[return-value]
+        return data
 
     @staticmethod
     def _parse_time(s: str) -> time:
@@ -139,12 +139,15 @@ class FilesystemTriggers(BaseModel):
         self.start_on_mount = True
 
     def to_plist_dict(self) -> FilesystemPlist:
-        plist = self.model_dump(by_alias=True, exclude_defaults=True, exclude_none=True)
+        plist = cast(
+            "FilesystemTriggers.FilesystemPlist",
+            self.model_dump(by_alias=True, exclude_defaults=True, exclude_none=True),
+        )
         if "WatchPaths" in plist:
             plist["WatchPaths"] = sorted(plist["WatchPaths"])
         if "QueueDirectories" in plist:
             plist["QueueDirectories"] = sorted(plist["QueueDirectories"])
-        return plist  # type: ignore[return-value]
+        return plist
 
 
 class EventTriggers(BaseModel):

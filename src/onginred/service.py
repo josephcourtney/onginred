@@ -135,7 +135,7 @@ class LaunchdService:
                 "Label": self.bundle_identifier,
                 "StandardOutPath": str(self.stdout_log),
                 "StandardErrorPath": str(self.stderr_log),
-                **self.schedule.to_plist_dict(),  # type: ignore[arg-type]
+                **self.schedule.to_plist_dict(),
             },
         )
         if self.program:

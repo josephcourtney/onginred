@@ -99,6 +99,7 @@
         "S404",    # `subprocess` module is possibly insecure
         "S603",    # `subprocess` call: check for execution of untrusted input
         "PLC2701", # Private name import from external module
+        "PLR6301", # Method could be a function, class method, or static method
       ]
 
 # =================================== test ===================================
